@@ -4,10 +4,11 @@
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.getElementById('garden');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const BASE_Y = 690;
 
-  const TYPE = ['gerbera', 'lily', 'tulip'].includes(document.body.dataset.flower)
+  const TYPE = ['gerbera', 'lily', 'tulip', 'mix', 'wrap'].includes(document.body.dataset.flower)
     ? document.body.dataset.flower : 'gerbera';
+  const WRAPPED = TYPE === 'wrap';
+  const BASE_Y = WRAPPED ? 560 : 690;
   const TYPES = {
     gerbera: { size: 1,    lift: 0,  squash: 0.92 },
     lily:    { size: 1.1,  lift: 0,  squash: 0.94 },
@@ -20,6 +21,46 @@
     { bx: 300, x: 304, y: 280, s: 1.2 },
     { bx: 288, x: 196, y: 362, s: 1.05 },
     { bx: 312, x: 402, y: 352, s: 1.05 },
+  ];
+
+  const MIX = [
+    { t: 'tulip',   bx: 305, x: 294, y: 150, s: 0.95 },
+    { t: 'lily',    bx: 292, x: 204, y: 212, s: 0.95 },
+    { t: 'gerbera', bx: 308, x: 396, y: 206, s: 1.02 },
+    { t: 'tulip',   bx: 301, x: 302, y: 290, s: 1.02 },
+    { t: 'gerbera', bx: 288, x: 188, y: 350, s: 1.02 },
+    { t: 'lily',    bx: 312, x: 412, y: 346, s: 0.95 },
+  ];
+
+  const WRAP = [
+    { t: 'gerbera', bx: 294, x: 222, y: 192, s: 0.95 },
+    { t: 'tulip',   bx: 303, x: 308, y: 172, s: 0.88 },
+    { t: 'lily',    bx: 306, x: 388, y: 198, s: 0.88 },
+    { t: 'lily',    bx: 290, x: 180, y: 290, s: 0.86 },
+    { t: 'tulip',   bx: 310, x: 418, y: 292, s: 0.88 },
+    { t: 'gerbera', bx: 298, x: 302, y: 282, s: 1.08 },
+    { t: 'tulip',   bx: 296, x: 238, y: 374, s: 0.88 },
+    { t: 'lily',    bx: 304, x: 356, y: 372, s: 0.88 },
+  ];
+
+  const WRAP_SPRIGS = [
+    { bx: 297, x: 264, y: 120 }, { bx: 303, x: 352, y: 118 },
+    { bx: 290, x: 150, y: 212 }, { bx: 310, x: 452, y: 218 },
+    { bx: 296, x: 250, y: 238 }, { bx: 304, x: 358, y: 262 },
+  ];
+
+  const WRAP_LEAVES = [
+    [190, 170, -135, 52], [262, 160, -105, 48], [345, 160, -70, 50], [425, 190, -35, 50],
+    [160, 250, -165, 46], [448, 262, -15, 46], [250, 250, -120, 44], [360, 290, -50, 46],
+    [225, 330, 170, 46], [385, 335, 10, 46], [292, 350, 100, 48], [305, 360, 70, 48],
+  ];
+
+  const SPRIGS = [
+    { bx: 296, x: 246, y: 138 }, { bx: 304, x: 354, y: 134 },
+    { bx: 298, x: 254, y: 268 }, { bx: 303, x: 352, y: 262 },
+    { bx: 288, x: 138, y: 278 }, { bx: 312, x: 462, y: 274 },
+    { bx: 294, x: 246, y: 396 }, { bx: 306, x: 358, y: 398 },
+    { bx: 286, x: 142, y: 436 }, { bx: 314, x: 458, y: 430 },
   ];
 
   const FERNS = [
@@ -89,6 +130,15 @@
     lin('lilyBack', [[0, '#9c0f45'], [0.5, '#ff5c9d'], [1, '#ffc2dc']]);
     lin('tulipFront', [[0, '#a3104a'], [0.5, '#ff4f97'], [1, '#ffc9de']]);
     lin('tulipBack', [[0, '#7d0b38'], [1, '#ff5c9d']]);
+    lin('paperBack', [[0, '#4a1a2e'], [0.6, '#8a3c54'], [1, '#c4707f']]);
+    lin('paperMid', [[0, '#4a1a2e'], [1, '#b0606f']]);
+    lin('paperL', [[0, '#d27a88'], [0.5, '#f4adb3'], [1, '#ffd3d4']]);
+    lin('paperR', [[0, '#ffc6c9'], [0.5, '#f1a3ab'], [1, '#e18a97']], 1, 0);
+    lin('paperFold', [[0, '#f7b9be'], [1, '#fff0ee']]);
+    lin('paperRoll', [[0, '#b45c6f'], [1, '#e8959f']], 1, 0);
+    lin('skirt', [[0, '#f7b4ba'], [1, '#c56c7c']]);
+    lin('tissue', [[0, '#c9ae9c'], [1, '#fff3e6']]);
+    lin('satin', [[0, '#b9c3ee'], [0.5, '#f4f6ff'], [1, '#ffffff']]);
     lin('leaf', [[0, '#1f8a70'], [1, '#7fe3c4']], 1, 0);
     lin('fern', [[0, '#0b3f4a'], [1, '#4fc3cf']], 1, 0);
     lin('grass', [[0, '#062a24'], [1, '#2fa58a']]);
@@ -163,6 +213,7 @@
   }
 
   function halo(parent, cy, delay) {
+    if (WRAPPED) return;
     const h = el('circle', { cy, r: 78, fill: 'url(#halo)' }, parent);
     anim(h, [{ opacity: 0 }, { opacity: 1 }], { duration: 1500, delay: delay + 400 });
   }
@@ -275,11 +326,53 @@
     anim(mid, [{ transform: 'scale(.85,1)' }, { transform: 'scale(1.05,1)' }], { duration: 2600, delay: delay + 500 });
   }
 
+  function sprig(parent, f, i) {
+    const g = el('g', { opacity: 0.85 }, parent);
+    const p0 = { x: f.bx, y: BASE_Y };
+    const c = { x: f.bx + (f.x - f.bx) * 0.25, y: f.y + (BASE_Y - f.y) * 0.45 };
+    const p1 = { x: f.x, y: f.y + 20 };
+    const delay = 600 + i * 110;
+
+    const stem = el('path', {
+      d: `M${p0.x},${p0.y} Q${f1(c.x)},${f1(c.y)} ${p1.x},${p1.y}`,
+      fill: 'none', stroke: '#2f7d68', 'stroke-width': 1.6, 'stroke-linecap': 'round',
+    }, g);
+    const len = stem.getTotalLength();
+    stem.style.strokeDasharray = `${len}px`;
+    anim(stem, [{ strokeDashoffset: `${len}px` }, { strokeDashoffset: '0px' }],
+      { duration: 2000, delay, easing: 'cubic-bezier(.45,0,.2,1)' });
+
+    [[0, -24], [-17, -13], [17, -15], [-9, -33], [11, -35], [-24, -27], [25, -28]].forEach(([dx, dy], k) => {
+      const x = p1.x + dx, y = p1.y + dy;
+      const tw = el('path', {
+        d: `M${p1.x},${p1.y} Q${f1(p1.x + dx * 0.25)},${f1(p1.y + dy * 0.6)} ${x},${y}`,
+        fill: 'none', stroke: '#2f7d68', 'stroke-width': 1,
+      }, g);
+      anim(tw, [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: delay + 1800 + k * 70 });
+
+      const pos = el('g', { transform: `translate(${x},${y}) rotate(${k * 25})` }, g);
+      const b = el('g', null, pos);
+      for (let j = 0; j < 5; j++) {
+        el('ellipse', {
+          cy: -3.6, rx: 2.3, ry: 3.4, fill: k % 2 ? '#8fd6c4' : '#b4e8da',
+          transform: `rotate(${j * 72})`,
+        }, b);
+      }
+      el('circle', { r: 1.5, fill: '#f2fffa' }, b);
+      origin(b, 0, 0);
+      anim(b, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }],
+        { duration: 900, delay: delay + 2000 + k * 90, easing: 'cubic-bezier(.34,1.5,.64,1)' });
+    });
+
+    sway(g, f.bx, BASE_Y, R(1.2, 2.2), R(5000, 8000));
+  }
+
   function flower(parent, f, i) {
+    const type = f.t || TYPE;
     const g = el('g', null, parent);
     const p0 = { x: f.bx, y: BASE_Y };
     const c = { x: f.bx + (f.x - f.bx) * 0.2, y: f.y + (BASE_Y - f.y) * 0.45 };
-    const cfg = TYPES[TYPE];
+    const cfg = TYPES[type];
     const sc = f.s * cfg.size;
     const p1 = { x: f.x, y: f1(f.y + cfg.lift * sc) };
     const stemDelay = 300 + i * 150;
@@ -309,10 +402,99 @@
 
     const h = el('g', { transform: `translate(${p1.x},${p1.y}) scale(${f1(sc * 100) / 100},${f1(sc * cfg.squash * 100) / 100})` }, g);
     const bloomAt = stemDelay + stemDur - 200 + i * 250;
-    ({ gerbera, lily, tulip })[TYPE](h, bloomAt);
+    anim(h, [{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: bloomAt, easing: 'linear' });
+    ({ gerbera, lily, tulip })[type](h, bloomAt);
 
     sway(g, f.bx, BASE_Y, R(1, 1.8), R(5000, 7500));
     return bloomAt;
+  }
+
+  function shape(parent, d, fill, extra) {
+    return el('path', Object.assign({ d, fill }, extra), parent);
+  }
+
+  function unfold(node, from, delay, dur = 1600) {
+    origin(node, 300, 566);
+    anim(node, [{ transform: from, opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: 'rotate(0deg) scale(1)', opacity: 1 }],
+      { duration: dur, delay });
+  }
+
+  function paperBack(parent) {
+    const edge = { stroke: '#ffe1e1', 'stroke-opacity': 0.55, 'stroke-width': 1 };
+    const mid = el('g', null, parent);
+    shape(mid, 'M300,566 L196,168 Q194,158 203,152 L262,110 Q270,104 280,104 L372,98 Q384,98 388,108 L410,170 Z', 'url(#paperMid)', edge);
+    unfold(mid, 'rotate(0deg) scale(.1)', 100);
+
+    const left = el('g', null, parent);
+    shape(left, 'M300,566 C226,482 146,386 106,262 Q103,250 112,242 L206,134 Q215,125 222,136 C248,190 280,320 300,566 Z', 'url(#paperBack)', edge);
+    shape(left, 'M112,242 L206,134 Q215,125 222,136 L228,148 C190,178 156,212 124,256 C114,262 106,252 112,242Z', 'url(#paperFold)', { opacity: 0.75 });
+    unfold(left, 'rotate(40deg) scale(.2)', 250);
+
+    const right = el('g', null, parent);
+    shape(right, 'M300,566 C374,482 454,380 496,248 Q499,236 490,229 L404,122 Q395,113 388,124 C358,186 322,320 300,566 Z', 'url(#paperBack)', edge);
+    shape(right, 'M490,229 L404,122 Q395,113 388,124 L382,136 C420,166 448,200 478,244 C488,250 496,240 490,229Z', 'url(#paperFold)', { opacity: 0.75 });
+    unfold(right, 'rotate(-40deg) scale(.2)', 250);
+  }
+
+  function paperFront(parent) {
+    const line = { fill: 'none', stroke: '#9c4a5d', 'stroke-opacity': 0.35, 'stroke-width': 1.2, 'stroke-linecap': 'round' };
+    const edge = { stroke: '#fff0ee', 'stroke-opacity': 0.6, 'stroke-width': 1 };
+
+    const tissue = el('g', null, parent);
+    shape(tissue, 'M300,562 L196,408 C214,406 226,430 246,424 C262,418 274,444 296,434 C316,424 330,446 350,430 C368,418 384,428 404,404 Z', 'url(#tissue)');
+    shape(tissue, 'M300,562 L262,446 M300,562 L328,442 M300,562 L368,432', 'none', { stroke: '#a88a78', 'stroke-opacity': 0.4, 'stroke-width': 1.2 });
+    unfold(tissue, 'rotate(0deg) scale(.1)', 500);
+
+    const skirt = el('g', null, parent);
+    shape(skirt, 'M284,562 C272,608 238,652 208,684 Q232,700 258,688 Q280,702 302,690 Q326,704 348,688 Q372,698 394,680 C362,650 328,608 316,562 Z', 'url(#skirt)', edge);
+    shape(skirt, 'M292,580 C284,620 270,656 258,686 M300,580 L302,688 M308,580 C318,622 334,656 348,686', 'none', line);
+    unfold(skirt, 'rotate(0deg) scale(.1)', 350);
+
+    const left = el('g', null, parent);
+    shape(left, 'M304,574 C228,530 134,440 98,312 C95,298 108,290 117,301 C164,366 236,442 334,530 Z', 'url(#paperL)', edge);
+    shape(left, 'M98,312 C95,298 108,290 117,301 C164,366 236,442 334,530 L322,540 C226,462 152,392 110,322 C106,316 101,318 98,312Z', 'url(#paperFold)');
+    shape(left, 'M290,562 C238,520 180,460 142,396 M296,560 C262,524 226,490 196,452', 'none', line);
+    unfold(left, 'rotate(-35deg) scale(.5)', 600, 1900);
+
+    const right = el('g', null, parent);
+    shape(right, 'M296,574 C372,530 468,436 502,300 C505,286 492,278 483,289 C436,362 366,442 266,534 Z', 'url(#paperR)', edge);
+    shape(right, 'M502,300 C505,286 492,278 483,289 C436,362 366,442 266,534 L278,544 C376,460 450,386 490,312 C494,306 500,308 502,300Z', 'url(#paperFold)');
+    shape(right, 'M310,562 C364,518 424,458 462,388 M304,560 C342,524 382,486 412,446', 'none', line);
+    unfold(right, 'rotate(35deg) scale(.5)', 750, 1900);
+
+    const roll = el('g', null, parent);
+    shape(roll, 'M302,576 C356,566 436,540 482,478 C496,458 494,438 480,432 C462,446 440,456 418,462 C384,496 342,534 296,560 Z', 'url(#paperL)', edge);
+    shape(roll, 'M480,432 C462,446 440,456 418,462 C428,478 448,486 466,478 C482,470 492,446 480,432Z', 'url(#paperRoll)');
+    shape(roll, 'M316,568 C364,548 410,522 444,490', 'none', line);
+    unfold(roll, 'rotate(30deg) scale(.4)', 950, 1900);
+  }
+
+  function bow(parent) {
+    const edge = { stroke: '#9aa6da', 'stroke-opacity': 0.6, 'stroke-width': 0.8 };
+    const pos = el('g', { transform: 'translate(300,566)' }, parent);
+    const b = el('g', null, pos);
+    shape(b, 'M-4,4 C-18,36 -44,66 -58,112 L-45,106 L-38,118 C-28,74 -6,42 6,8Z', 'url(#satin)', edge);
+    shape(b, 'M4,4 C20,34 38,64 44,118 L54,108 L66,112 C60,66 36,34 10,2Z', 'url(#satin)', edge);
+    shape(b, 'M0,0 C-20,-30 -66,-34 -70,-10 C-72,14 -26,16 0,2Z', 'url(#satin)', edge);
+    shape(b, 'M0,0 C20,-30 66,-34 70,-10 C72,14 26,16 0,2Z', 'url(#satin)', edge);
+    shape(b, 'M-10,-3 C-26,-18 -54,-20 -57,-9 C-56,4 -28,6 -10,-3Z', '#8f9bd0', { opacity: 0.55 });
+    shape(b, 'M10,-3 C26,-18 54,-20 57,-9 C56,4 28,6 10,-3Z', '#8f9bd0', { opacity: 0.55 });
+    el('rect', { x: -10, y: -10, width: 20, height: 19, rx: 7, fill: 'url(#satin)', stroke: '#9aa6da', 'stroke-opacity': 0.7, 'stroke-width': 0.8 }, b);
+    origin(b, 0, 0);
+    anim(b, [{ transform: 'scale(0) rotate(-15deg)' }, { transform: 'scale(1) rotate(0deg)' }],
+      { duration: 1200, delay: 2000, easing: 'cubic-bezier(.34,1.5,.64,1)' });
+  }
+
+  function wrapLeaves(parent) {
+    WRAP_LEAVES.forEach(([x, y, a, len], i) => {
+      const pos = el('g', { transform: `translate(${x},${y}) rotate(${a})` }, parent);
+      const b = el('g', null, pos);
+      shape(b, leafPath(len), 'url(#leaf)');
+      shape(b, `M3,0 L${f1(len * 0.85)},0`, 'none', { stroke: '#d9fff2', 'stroke-opacity': 0.5 });
+      origin(b, 0, 0);
+      anim(b, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }],
+        { duration: 1000, delay: 1900 + i * 90, easing: 'cubic-bezier(.34,1.5,.64,1)' });
+    });
   }
 
   function motes(parent) {
@@ -397,14 +579,28 @@
   stars();
   if (!reduce) setTimeout(shootingStar, 1500);
 
-  grass(el('g', null, svg));
-  const fernsBack = el('g', null, svg);
-  const flowersG = el('g', null, svg);
-  motes(el('g', null, svg));
-
-  FERNS.forEach((f, i) => fern(fernsBack, f, 200 + i * 120));
   let last = 0;
-  FLOWERS.forEach((f, i) => { last = Math.max(last, flower(flowersG, f, i)); });
+  const plant = (list, parent) => list.forEach((f, i) => { last = Math.max(last, flower(parent, f, i)); });
+
+  if (WRAPPED) {
+    const bouquet = el('g', null, svg);
+    sway(bouquet, 300, 690, 0.9, 8000);
+    paperBack(el('g', null, bouquet));
+    const sprigsG = el('g', null, bouquet);
+    WRAP_SPRIGS.forEach((f, i) => sprig(sprigsG, f, i));
+    wrapLeaves(el('g', null, bouquet));
+    plant(WRAP, el('g', null, bouquet));
+    paperFront(el('g', null, bouquet));
+    bow(el('g', null, bouquet));
+  } else {
+    grass(el('g', null, svg));
+    const fernsBack = el('g', null, svg);
+    FERNS.forEach((f, i) => fern(fernsBack, f, 200 + i * 120));
+    const sprigsG = el('g', null, svg);
+    if (TYPE === 'mix') SPRIGS.forEach((f, i) => sprig(sprigsG, f, i));
+    plant(TYPE === 'mix' ? MIX : FLOWERS, el('g', null, svg));
+  }
+  motes(el('g', null, svg));
 
   setTimeout(() => phrase.classList.add('show'), reduce ? 0 : last + 1200);
 })();
